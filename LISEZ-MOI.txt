@@ -1,0 +1,21 @@
+REGISTRE DES ARBRES — VERSION PREPAREE POUR PWA
+
+Contenu :
+- index.html : application
+- manifest.json : paramètres PWA
+- service-worker.js : mise en cache hors ligne
+- icons/ : icônes PNG et SVG
+
+MISE EN LIGNE :
+1. Publier tous les fichiers en conservant leur arborescence sur un hébergement HTTPS.
+2. Vérifier que l'adresse principale ouvre index.html.
+3. Ouvrir le site avec Chrome Android et tester les fonctions.
+4. Utiliser https://www.pwabuilder.com/ avec l'adresse HTTPS.
+
+IMPORTANT :
+- Service worker et installation PWA nécessitent HTTPS (ou localhost).
+- Les données sont conservées localement dans le navigateur de chaque appareil ; il n'y a pas de synchronisation entre téléphones.
+- Télécharger régulièrement une sauvegarde JSON et la conserver ailleurs que sur le téléphone.
+- Selon l'outil Android et les exigences de publication, des icônes PNG peuvent être nécessaires.
+- Conserver la clé de signature Android en lieu sûr.
+- Les contrôles de code ne remplacent pas les essais réels sur téléphone.

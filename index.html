@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Registre des arbres</title>
+<meta name="claude:search" content="Application mobile de reboisement : on enregistre chaque lot d’arbres plantés (espèce, site, date, nombre), puis on note à chaque visite combien sont encore vivants. Elle calcule le taux de survie par lot, par espèce et par site, signale les visites en retard et copie un rapport. Interface verte et bleu marine, fonctionne sans Internet.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1f3d">
+<meta name="description" content="Registre de suivi des plantations et de la survie des arbres.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#f3f5ef;--card:#fff;--tx:#0f1f3d;--mu:#6b7684;--g:#2f9e44;--gl:#e3f3e5;--pri:#0f1f3d;--prit:#fff;--red:#d64541;--rl:#fbe7e6;--amb:#c77a00;--al:#fdf0d9;--bd:#e4e8df;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1420;--card:#172033;--tx:#eaf0f8;--mu:#93a0b3;--g:#4cc064;--gl:#1d3a28;--pri:#2f9e44;--prit:#fff;--red:#f0716d;--rl:#3a1f22;--amb:#f0b050;--al:#3a2c14;--bd:#263149;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1420;--card:#172033;--tx:#eaf0f8;--mu:#93a0b3;--g:#4cc064;--gl:#1d3a28;--pri:#2f9e44;--prit:#fff;--red:#f0716d;--rl:#3a1f22;--amb:#f0b050;--al:#3a2c14;--bd:#263149;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto;padding:14px 14px 96px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px}
+h1{font-size:28px;line-height:1.1;margin:6px 0 4px;font-weight:800;letter-spacing:-.5px}
+h2{font-size:19px;margin:20px 2px 10px;font-weight:800}
+.mu{color:var(--mu);font-size:14px}
+.date{color:var(--g);font-size:12px;font-weight:700;letter-spacing:.3px}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
+.btn{border:0;border-radius:999px;padding:12px 20px;font:600 15px inherit;font-family:inherit;background:var(--pri);color:var(--prit);cursor:pointer}
+.btn.o{background:transparent;color:var(--tx);border:1.5px solid var(--mu)}
+.btn.w{width:100%;padding:15px}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.nav button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+select,input,.sh textarea{font:inherit;color:var(--tx);background:var(--bg);border:0;border-bottom:1.5px solid var(--bd);border-radius:12px;padding:13px 14px;width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.st{background:var(--card);border-radius:20px;padding:14px}
+.ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--gl);color:var(--g);margin-bottom:12px}
+.ic.r{background:var(--rl);color:var(--red)}.ic.a{background:var(--al);color:var(--amb)}.ic.n{background:var(--bd);color:var(--tx)}
+.st b{display:block;font-size:24px;font-weight:800;margin-top:2px}
+.st small{color:var(--mu);font-size:12px}
+.hl{border:2.5px solid var(--g);border-radius:22px;padding:0;background:var(--g);margin-bottom:14px}
+.hl .grid{gap:0;background:var(--card);border-radius:19px}.hl .st{background:none}
+.it{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px;cursor:pointer}
+.it.late{border:2px solid var(--red)}
+.it .t{font-weight:700}.it .m{color:var(--mu);font-size:13px}
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--gl);color:var(--g);white-space:nowrap}
+.chip.r{background:var(--rl);color:var(--red)}.chip.a{background:var(--al);color:var(--amb)}
+.tg{border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:8px 14px;font:600 13px inherit;font-family:inherit;cursor:pointer;margin-bottom:12px}.tg.on{background:var(--gl);border-color:var(--g);color:var(--g)}
+.bar{height:10px;background:var(--bd);border-radius:9px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:var(--g);border-radius:9px}.bar i.a{background:#e8940c}.bar i.r{background:var(--red)}
+.alert{border:2.5px solid #f0a030;border-radius:20px;background:var(--card);padding:14px;margin-bottom:12px}
+.emp{text-align:center;padding:30px 12px;color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--bd)}th{color:var(--mu);font-weight:600;font-size:12px}td.n{text-align:right;font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(5,12,25,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sh{background:var(--card);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+.sh label{display:block;font-size:12px;color:var(--mu);margin:12px 0 4px;font-weight:600}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:10}
+.nav div{display:flex;width:100%;max-width:520px}
+.nav button{flex:1;border:0;background:none;color:var(--mu);font:600 11px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer}
+.nav button span{padding:4px 16px;border-radius:99px;display:grid;place-items:center}
+.nav button.on{color:var(--tx)}.nav button.on span{background:var(--gl);color:var(--g)}
+textarea.ta{width:100%;height:120px;margin-top:10px;font:12px monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:10px}
+.status{padding:10px 12px;border-radius:12px;background:var(--gl);color:var(--tx);font-size:13px;margin-top:10px;display:none}.status.err{display:block;background:var(--rl);color:var(--red)}.status.ok{display:block}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="globalStatus" class="status" role="status" aria-live="polite" style="position:fixed;left:12px;right:12px;bottom:76px;z-index:30;max-width:496px;margin:0 auto"></div>
+<div class="nav"><div id="nav"></div></div>
+<script>
+var KEY="registre-arbres-v1",S={org:"Mon projet de reboisement",l:[]},tab="home",late=false,sheet=null,armed="";
+var SP=["Neem","Karité","Moringa","Manguier","Anacardier","Gommier (Acacia senegal)","Faidherbia albida","Eucalyptus","Teck","Autre"];
+var IC={home:'<path d="M3 11l9-8 9 8v10H3z"/>',tree:'<circle cx="12" cy="9" r="6"/><path d="M12 15v7"/>',sp:'<path d="M11 20A7 7 0 019.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5-6"/>',rap:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
+function svg(n){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'}
+function e(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pad(n){return n<10?"0"+n:""+n}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function today(){return ymd(new Date())}
+function addD(s,n){var d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return ymd(d)}
+function diff(a,b){return Math.round((new Date(a+"T12:00:00")-new Date(b+"T12:00:00"))/864e5)}
+function fr(s){return s.split("-").reverse().join("/")}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(S));return true}
+ catch(x){console.error("Échec de sauvegarde locale :",x);showStatus("Impossible d’enregistrer les données sur cet appareil. Exportez immédiatement une sauvegarde JSON.",true);return false}
+}
+function showStatus(message,isError){
+ var box=document.getElementById("globalStatus");if(!box)return;
+ box.textContent=message;box.className="status "+(isError?"err":"ok");box.style.display="block";
+}
+function validDate(s){
+ if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
+ var d=new Date(s+"T12:00:00");return !isNaN(d.getTime())&&ymd(d)===s;
+}
+function cleanData(data){
+ if(!data||typeof data!=="object"||!Array.isArray(data.l))throw new Error("Structure de sauvegarde invalide.");
+ var clean={org:typeof data.org==="string"&&data.org.trim()?data.org.trim().slice(0,120):"Mon projet de reboisement",l:[]};
+ data.l.forEach(function(l){
+  if(!l||typeof l!=="object"||!/^[-A-Za-z0-9_]{1,80}$/.test(String(l.id||""))||typeof l.e!=="string"||!l.e.trim()||typeof l.s!=="string"||!l.s.trim()||!validDate(l.d)||!Number.isSafeInteger(Number(l.n))||Number(l.n)<1||!Number.isInteger(Number(l.iv))||Number(l.iv)<1||!Array.isArray(l.v))throw new Error("Un lot contient des données invalides.");
+  var lot={id:String(l.id),e:l.e.trim().slice(0,100),s:l.s.trim().slice(0,160),d:l.d,n:Number(l.n),r:typeof l.r==="string"?l.r.slice(0,120):"",iv:Number(l.iv),v:[]};
+  var lastDate=l.d;
+  l.v.forEach(function(v){
+   if(!v||!validDate(v.d)||v.d<lastDate||!Number.isSafeInteger(Number(v.a))||Number(v.a)<0||Number(v.a)>lot.n)throw new Error("Historique de visite invalide pour le lot "+lot.id+".");
+   lot.v.push({d:v.d,a:Number(v.a),t:typeof v.t==="string"?v.t.slice(0,500):""});lastDate=v.d;
+  });
+  clean.l.push(lot);
+ });
+ return clean;
+}
+try{var r=localStorage.getItem(KEY);if(r)S=cleanData(JSON.parse(r))}
+catch(x){console.error("Données locales illisibles ou invalides :",x);window.__loadWarning="Certaines données locales n’ont pas pu être lues. Ne videz pas les données du navigateur avant d’avoir demandé de l’aide."}
+function lv(l){return l.v.length?l.v[l.v.length-1]:null}
+function rate(l){var v=lv(l);return v?Math.round(v.a*100/l.n):null}
+function due(l){var v=lv(l);return addD(v?v.d:l.d,l.iv)}
+function isLate(l){return due(l)<today()}
+function cls(p){return p<50?"r":p<75?"a":""}
+function agg(list){var n=0,a=0,k=0;list.forEach(function(l){var v=lv(l);if(v){n+=l.n;a+=v.a;k++}});return{n:n,a:a,k:k,p:n?Math.round(a*100/n):null}}
+function sid(){return "L-"+String(S.l.length+1).padStart(3,"0")+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7)}
+function dueTxt(l){var d=diff(due(l),today());return d<0?'<span style="color:var(--red);font-weight:700">En retard de '+(-d)+" j</span>":d===0?"Visite à faire aujourd’hui":"Prochaine visite le "+fr(due(l))}
+function home(){
+ var N=S.l.reduce(function(s,l){return s+l.n},0),g=agg(S.l),L=S.l.filter(isLate),low=S.l.filter(function(l){var p=rate(l);return p!==null&&p<50});
+ var s='<div class="card"><span class="date">AUJOURD’HUI · '+fr(today())+'</span><h1>Bonjour 👋</h1><div class="mu">Voici l’état des plantations de '+e(S.org)+'.</div><div class="row" style="margin-top:16px"><button class="btn o" onclick="sheet={k:\'new\'};render()">＋ Nouveau lot</button></div></div><h2>Résumé</h2>'
+ +'<div class="hl"><div class="grid"><div class="st"><div class="ic">'+svg("tree")+'</div><small>Arbres plantés</small><b>'+N+'</b></div><div class="st"><div class="ic">'+svg("sp")+'</div><small>Taux de survie</small><b>'+(g.p===null?"·":g.p+" %")+'</b></div></div></div>'
+ +'<div class="grid"><div class="st"><div class="ic n">'+svg("rap")+'</div><small>Lots plantés</small><b>'+S.l.length+'</b></div><div class="st"><div class="ic r">'+svg("tree")+'</div><small>Visites en retard</small><b style="color:'+(L.length?"var(--red)":"inherit")+'">'+L.length+'</b></div></div>';
+ if(L.length||low.length){s+='<h2>À surveiller</h2>';L.slice(0,3).forEach(function(l){s+=cartLot(l,true)});low.filter(function(l){return !isLate(l)}).slice(0,2).forEach(function(l){s+='<div class="alert"><b>'+e(l.e)+" · "+e(l.s)+'</b><div class="mu">Survie à '+rate(l)+" % à la dernière visite.</div></div>"})}
+ if(!S.l.length)s+='<div class="card emp" style="margin-top:14px">Aucun lot enregistré. Touchez « Nouveau lot », ou chargez un exemple dans « Plus ».</div>';
+ return s}
+function cartLot(l,al){var p=rate(l);return '<div class="it'+(isLate(l)?" late":"")+'" onclick="sheet={k:\'det\',id:\''+l.id+'\'};armed=\'\';render()"><div class="row sp"><div><div class="t">'+e(l.e)+" · "+l.n+' plantés</div><div class="m">'+e(l.s)+" · planté le "+fr(l.d)+'</div></div>'+(p===null?'<span class="chip a">Pas de visite</span>':'<span class="chip '+cls(p)+'">'+p+" %</span>")+'</div><div class="m" style="margin-top:6px">'+dueTxt(l)+"</div></div>"}
+function lots(){
+ var L=S.l.slice().sort(function(a,b){return due(a)<due(b)?-1:1});if(late)L=L.filter(isLate);
+ var s='<div class="card"><h1>Plantations</h1><div class="mu">Un lot, c’est une espèce plantée sur un site à une date.</div><div class="row" style="margin-top:14px"><button class="btn" onclick="sheet={k:\'new\'};render()">＋ Nouveau lot</button></div></div><button class="tg'+(late?" on":"")+'" onclick="late=!late;render()">Visites en retard seulement</button>';
+ return s+(L.length?L.map(function(l){return cartLot(l)}).join(""):'<div class="card emp">'+(late?"Aucune visite en retard.":"Aucun lot enregistré.")+"</div>")}
+function esp(){
+ var m={};S.l.forEach(function(l){(m[l.e]=m[l.e]||[]).push(l)});var k=Object.keys(m).sort();
+ var s='<div class="card"><h1>Espèces</h1><div class="mu">Taux de survie à la dernière visite de chaque lot.</div></div>';
+ if(!k.length)return s+'<div class="card emp">Aucune espèce enregistrée.</div>';
+ return s+'<div class="card">'+k.map(function(n){var g=agg(m[n]),t=m[n].reduce(function(a,l){return a+l.n},0);return '<div style="margin-bottom:16px"><div class="row sp"><b>'+e(n)+'</b>'+(g.p===null?'<span class="mu">Pas de visite</span>':'<b>'+g.p+' %</b>')+'</div><div class="m mu" style="font-size:13px">'+m[n].length+" lot(s) · "+t+" plantés"+(g.p===null?"":" · "+g.a+" vivants sur "+g.n+" visités")+'</div><div class="bar"><i class="'+(g.p===null?"":cls(g.p))+'" style="width:'+(g.p||0)+'%"></i></div></div>'}).join("")+"</div>"}
+function sites(){var m={};S.l.forEach(function(l){(m[l.s]=m[l.s]||[]).push(l)});return Object.keys(m).sort().map(function(n){var g=agg(m[n]);return[n,m[n].reduce(function(a,l){return a+l.n},0),g]})}
+function rap(){
+ var rows=sites().map(function(r){return "<tr><td>"+e(r[0])+'</td><td class="n">'+r[1]+'</td><td class="n">'+(r[2].p===null?"·":r[2].a+" / "+r[2].n)+'</td><td class="n">'+(r[2].p===null?"·":r[2].p+" %")+"</td></tr>"}).join("");
+ return '<div class="card"><h1>Rapports</h1><div class="mu">Survie par site, selon la dernière visite de chaque lot.</div><div style="margin:14px 0 4px"><button class="btn w" onclick="exp()">Copier le registre (CSV)</button></div><div id="ex"></div></div>'+(rows?'<div class="card" style="padding:8px 14px"><table><tr><th>Site</th><th style="text-align:right">Plantés</th><th style="text-align:right">Vivants</th><th style="text-align:right">Survie</th></tr>'+rows+"</table></div>":'<div class="card emp">Aucun site enregistré.</div>')}
+function csvCell(v){var s=String(v===null||v===undefined?"":v);return /[;"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function csv(){var r=["Lot;Espece;Site;Date plantation;Plantes;Derniere visite;Vivants;Survie %"];S.l.forEach(function(l){var v=lv(l);r.push([l.id,l.e,l.s,l.d,l.n,v?v.d:"",v?v.a:"",v?rate(l):""].map(csvCell).join(";"))});return "\uFEFF"+r.join("\r\n")}
+function downloadFile(name,content,type){var blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000)}
+function exp(){downloadFile("registre-arbres-"+today()+".csv",csv(),"text/csv;charset=utf-8");showStatus("Rapport CSV téléchargé. Vous pouvez l’ouvrir avec Excel ou un tableur.",false)}
+function backupJSON(){var payload={app:"Registre des arbres",formatVersion:1,exportedAt:new Date().toISOString(),data:S};downloadFile("sauvegarde-registre-arbres-"+today()+".json",JSON.stringify(payload,null,2),"application/json;charset=utf-8");showStatus("Sauvegarde JSON téléchargée. Conservez ce fichier dans un endroit sûr.",false)}
+function restoreJSON(input){
+ var file=input.files&&input.files[0];if(!file)return;
+ if(file.size>5*1024*1024){showStatus("Fichier trop volumineux (maximum 5 Mo).",true);input.value="";return}
+ var reader=new FileReader();
+ reader.onload=function(){try{
+  var raw=JSON.parse(reader.result),data=cleanData(raw.data||raw);
+  if(!confirm("La restauration remplacera les données actuellement présentes sur cet appareil. Avez-vous conservé une sauvegarde actuelle ?")){input.value="";return}
+  var previous=S;S=data;if(!save()){S=previous;input.value="";return}
+  tab="home";sheet=null;render();showStatus("Sauvegarde restaurée avec succès.",false)
+ }catch(err){showStatus("Restauration impossible : "+err.message,true)}input.value=""};
+ reader.onerror=function(){showStatus("Impossible de lire ce fichier.",true);input.value=""};reader.readAsText(file)
+}
+function more(){return '<div class="card"><h1>Plus</h1><div class="mu">Réglages du projet.</div><label class="mu" for="on" style="display:block;margin-top:14px">Nom du projet</label><input id="on" value="'+e(S.org)+'" onchange="S.org=this.value.trim()||\'Mon projet\';save()"></div>'
+ +'<div class="card"><b>Sauvegarde et restauration</b><div class="mu" style="margin:4px 0 12px">Exportez tous les lots et leur historique dans un fichier JSON, puis restaurez-les sur ce téléphone ou un autre appareil.</div><button class="btn w" onclick="backupJSON()">Télécharger une sauvegarde</button><label for="restoreFile">Restaurer depuis un fichier JSON</label><input id="restoreFile" type="file" accept=".json,application/json" onchange="restoreJSON(this)"><div class="mu" style="margin-top:8px">La restauration remplace les données actuelles. Faites d’abord une sauvegarde.</div></div>'
+ +'<div class="card"><b>Exporter le rapport</b><div class="mu" style="margin:4px 0 12px">Télécharger le registre au format CSV pour Excel ou un tableur.</div><button class="btn o w" onclick="exp()">Télécharger le CSV</button></div>'
+ +'<div class="card"><b>Données d’exemple</b><div class="mu" style="margin:4px 0 12px">Ajoute six lots fictifs avec leurs visites de démonstration.</div><button class="btn o" onclick="demo()">Charger l’exemple</button></div>'
+ +'<div class="card"><b>Effacer toutes les données</b><div class="mu" style="margin:4px 0 12px">Supprime les lots enregistrés sur ce téléphone.</div><button class="btn o" style="color:var(--red);border-color:var(--red)" onclick="wipe(this)">Effacer</button></div>'}
+function wipe(b){if(b.dataset.a){S.l=[];save();render()}else{b.dataset.a=1;b.textContent="Confirmer l’effacement"}}
+function demo(){var D=[["Neem","Route de Kélo",400,120,30,[[60,29],[160,24]],90],["Karité","Champ école",150,100,40,[[90,40]],90],["Moringa","Jardin maraîcher",300,60,50,[[45,41]],45],["Faidherbia albida","Route de Kélo",90,200,200,[[100,80],[200,62]],90],["Manguier","Champ école",250,35,20,[[30,20]],60],["Anacardier","Colline nord",30,10,100,[],90]];
+ D.forEach(function(x,i){var d=new Date();d.setDate(d.getDate()-x[3]);
+  S.l.push({id:sid()+i,e:x[0],s:x[1],d:ymd(d),n:x[4],r:"",iv:x[6],v:x[5].map(function(q){var vd=new Date(d);vd.setDate(vd.getDate()+q[0]);return{d:ymd(vd),a:Math.min(q[1],x[4]),t:""}})})});
+ save();tab="home";render()}
+function sheetH(){
+ var l=sheet.id?S.l.filter(function(z){return z.id===sheet.id})[0]:null;
+ var o=function(a){return a.map(function(x){return "<option>"+x+"</option>"}).join("")};
+ if(sheet.k==="new")return '<div class="ov" onclick="if(event.target===this){sheet=null;render()}"><div class="sh" role="dialog" aria-label="Nouveau lot"><h1 style="font-size:23px;margin-top:0">Nouveau lot d’arbres</h1><label for="fe">Espèce</label><select id="fe" onchange="document.getElementById(\'fw\').style.display=this.value===\'Autre\'?\'block\':\'none\'">'+o(SP)+'</select><div id="fw" style="display:none"><label for="fo">Préciser l’espèce</label><input id="fo"></div><label for="fs">Site (village, parcelle, route)</label><input id="fs" autocomplete="off"><label for="fd">Date de plantation</label><input id="fd" type="date" value="'+today()+'"><label for="fn">Nombre d’arbres plantés</label><input id="fn" type="number" inputmode="numeric" min="1"><label for="fr">Responsable (facultatif)</label><input id="fr"><label for="fi">Visite de suivi tous les</label><select id="fi"><option value="30">30 jours</option><option value="60">60 jours</option><option value="90" selected>90 jours</option><option value="180">180 jours</option></select><div id="er" style="color:var(--red);margin-top:10px;font-size:14px"></div><div style="margin-top:14px"><button class="btn w" onclick="saveL()">Enregistrer le lot</button></div><div style="margin-top:8px"><button class="btn o w" onclick="sheet=null;render()">Annuler</button></div></div></div>';
+ if(!l)return "";
+ if(sheet.k==="vis")return '<div class="ov" onclick="if(event.target===this){sheet={k:\'det\',id:\''+l.id+'\'};render()}"><div class="sh" role="dialog" aria-label="Nouvelle visite"><h1 style="font-size:23px;margin-top:0">Visite de suivi</h1><div class="mu">'+e(l.e)+" · "+e(l.s)+" · "+l.n+' plantés</div><label for="vd">Date de la visite</label><input id="vd" type="date" value="'+today()+'"><label for="va">Arbres encore vivants</label><input id="va" type="number" inputmode="numeric" min="0" max="'+l.n+'"><label for="vt">Remarque (facultatif)</label><input id="vt" placeholder="Ex. sécheresse, bétail, termites"><div id="er" style="color:var(--red);margin-top:10px;font-size:14px"></div><div style="margin-top:14px"><button class="btn w" onclick="saveV(\''+l.id+'\')">Enregistrer la visite</button></div><div style="margin-top:8px"><button class="btn o w" onclick="sheet={k:\'det\',id:\''+l.id+'\'};render()">Retour</button></div></div></div>';
+ var vh=l.v.length?l.v.slice().reverse().map(function(v){var p=Math.round(v.a*100/l.n);return '<div class="row sp" style="padding:9px 0;border-bottom:1px solid var(--bd)"><div><b>'+fr(v.d)+'</b><div class="mu" style="font-size:13px">'+v.a+" vivants, "+(l.n-v.a)+" morts"+(v.t?" · "+e(v.t):"")+'</div></div><span class="chip '+cls(p)+'">'+p+" %</span></div>"}).join(""):'<div class="mu">Aucune visite pour l’instant.</div>';
+ return '<div class="ov" onclick="if(event.target===this){sheet=null;render()}"><div class="sh" role="dialog" aria-label="Détail du lot"><h1 style="font-size:23px;margin-top:0">'+e(l.e)+'</h1><div class="mu">'+e(l.s)+" · planté le "+fr(l.d)+" · "+l.n+" arbres"+(l.r?" · "+e(l.r):"")+'</div><div style="margin:8px 0 14px">'+dueTxt(l)+'</div><button class="btn w" onclick="sheet={k:\'vis\',id:\''+l.id+'\'};render()">Enregistrer une visite</button><h2 style="margin-top:20px">Historique</h2>'+vh+'<div style="margin-top:16px"><button class="btn o w" style="color:var(--red);border-color:var(--red)" onclick="delL(\''+l.id+'\',this)">Supprimer ce lot</button></div><div style="margin-top:8px"><button class="btn o w" onclick="sheet=null;render()">Fermer</button></div></div></div>'}
+function saveL(){
+ var g=function(i){return document.getElementById(i).value.trim()},sp=g("fe");
+ if(sp==="Autre")sp=g("fo");
+ var n=Number(g("fn")),s=g("fs"),d=g("fd"),iv=Number(g("fi")),er=document.getElementById("er");
+ if(!sp||!s||!Number.isSafeInteger(n)||n<1||!validDate(d)||!Number.isInteger(iv)||iv<1){er.textContent="Vérifiez l’espèce, le site, la date et le nombre d’arbres (entier supérieur à zéro).";return}
+ if(d>today()){er.textContent="La date de plantation ne peut pas être dans le futur.";return}
+ S.l.push({id:sid(),e:sp,s:s,d:d,n:n,r:g("fr"),iv:iv,v:[]});
+ if(!save())return;sheet=null;tab="lots";render()
+}
+function saveV(id){
+ var l=S.l.filter(function(z){return z.id===id})[0];if(!l){showStatus("Lot introuvable.",true);return}
+ var d=document.getElementById("vd").value,rawAlive=document.getElementById("va").value,a=Number(rawAlive),t=document.getElementById("vt").value.trim(),er=document.getElementById("er"),last=lv(l);
+ if(!validDate(d)||rawAlive.trim()===""||!Number.isSafeInteger(a)||a<0){er.textContent="Indiquez une date valide et un nombre entier d’arbres vivants (zéro est autorisé).";return}
+ if(d>today()){er.textContent="La date de visite ne peut pas être dans le futur.";return}
+ if(d<l.d){er.textContent="La visite ne peut pas précéder la plantation.";return}
+ if(last&&d<=last.d){er.textContent="La date doit être postérieure à la dernière visite enregistrée ("+fr(last.d)+").";return}
+ if(a>l.n){er.textContent="Il y a eu "+l.n+" arbres plantés, pas plus.";return}
+ if(last&&a>last.a){er.textContent="Le nombre d’arbres vivants ne peut pas augmenter par rapport à la visite précédente. Vérifiez les chiffres.";return}
+ l.v.push({d:d,a:a,t:t});if(!save()){l.v.pop();return}sheet={k:"det",id:id};render()
+}
+function delL(id,b){if(b.dataset.a){S.l=S.l.filter(function(z){return z.id!==id});save();sheet=null;render()}else{b.dataset.a=1;b.textContent="Confirmer la suppression"}}
+var TABS=[["home","Accueil","home"],["lots","Lots","tree"],["esp","Espèces","sp"],["rap","Rapports","rap"],["more","Plus","more"]];
+function render(){
+ var v={home:home,lots:lots,esp:esp,rap:rap,more:more}[tab]();
+ document.getElementById("app").innerHTML=v+(sheet?sheetH():"");
+ document.getElementById("nav").innerHTML=TABS.map(function(t){return '<button class="'+(tab===t[0]?"on":"")+'" onclick="tab=\''+t[0]+'\';sheet=null;render();scrollTo(0,0)" aria-label="'+t[1]+'"><span>'+svg(t[2])+"</span>"+t[1]+"</button>"}).join("")}
+render();
+if(window.__loadWarning)showStatus(window.__loadWarning,true);
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("./service-worker.js").catch(function(err){console.warn("Service worker non installé :",err)})})}
+</script>
+</body>
+</html>
