@@ -1,0 +1,39 @@
+{
+  "id": "com.caleb.forest",
+  "name": "CALEB FOREST",
+  "short_name": "CAFOR",
+  "description": "Application professionnelle de gestion forestière permettant d'enregistrer les plantations, suivre les visites de terrain, évaluer les taux de survie et gérer les données de reboisement.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "rgb(244, 247, 241)",
+  "theme_color": "#174c39",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "dir": "ltr",
+  "categories": [
+    "business",
+    "education",
+    "productivity"
+  ]
+}
